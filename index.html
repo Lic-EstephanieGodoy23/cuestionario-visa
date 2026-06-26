@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario Visa</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; font-size: 11px; background: #1a1a1a; min-height: 100vh; }
+
+/* ── PANTALLAS ── */
+.pantalla { display: none; }
+.pantalla.activa { display: flex; flex-direction: column; align-items: center; padding: 24px 16px; }
+
+/* ── PANTALLA 1: INSTRUCCIONES ── */
+.card-instrucciones {
+  background: #fff;
+  max-width: 600px;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0,0,0,.4);
+}
+.card-header {
+  background: #000;
+  color: #D4AF37;
+  text-align: center;
+  padding: 20px;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+.card-header .sub {
+  font-size: 11px;
+  color: rgba(212,175,55,.7);
+  letter-spacing: 1px;
+  margin-top: 4px;
+  font-weight: normal;
+}
+.card-body { padding: 24px 28px; }
+.card-body h2 { font-size: 14px; color: #000; margin-bottom: 14px; border-bottom: 2px solid #D4AF37; padding-bottom: 6px; }
+.instruccion {
+  display: flex; gap: 12px; align-items: flex-start;
+  margin-bottom: 12px; padding: 10px 12px;
+  background: #f9f9f9; border-left: 3px solid #D4AF37; border-radius: 0 4px 4px 0;
+}
+.instruccion .num {
+  background: #000; color: #D4AF37;
+  font-weight: bold; font-size: 12px;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.instruccion p { font-size: 11.5px; color: #333; line-height: 1.5; }
+.instruccion p b { color: #000; }
+.aviso-guardar {
+  background: #fff3cd; border: 1px solid #e0c060;
+  border-radius: 4px; padding: 10px 14px;
+  font-size: 11px; color: #6b4f10; margin: 14px 0;
+  line-height: 1.5;
+}
+.card-footer { padding: 0 28px 24px; }
+.btn-iniciar {
+  width: 100%; padding: 14px;
+  background: #000; color: #D4AF37;
+  font-size: 14px; font-weight: bold;
+  border: none; border-radius: 4px;
+  cursor: pointer; letter-spacing: 1px;
+  transition: opacity .2s;
+}
+.btn-iniciar:hover { opacity: .85; }
+
+/* ── PANTALLA 2: FORMULARIO ── */
+.page {
+  width: 216mm;
+  background: #fff;
+  padding: 7mm 8mm 8mm;
+  box-shadow: 0 2px 12px rgba(0,0,0,.4);
+}
+.top-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px;
+  flex-wrap: wrap; gap: 6px;
+}
+.top-bar-left { display: flex; align-items: center; gap: 8px; }
+.btn { padding: 5px 14px; border: none; border-radius: 3px; font-size: 11px; cursor: pointer; font-family: Arial; }
+.btn-reset { background: #ddd; color: #333; }
+.btn-finalizar { background: #000; color: #D4AF37; font-weight: bold; font-size: 12px; padding: 7px 20px; }
+#aviso-guardado {
+  display: none; align-items: center; gap: 6px;
+  background: #fff3cd; border: 1px solid #e0c060;
+  border-radius: 3px; padding: 3px 10px;
+  font-size: 10px; color: #6b4f10; font-weight: bold;
+}
+
+.title-box {
+  background: #000; color: #D4AF37;
+  text-align: center; font-size: 16px; font-weight: bold;
+  letter-spacing: 2px; padding: 6px 0; margin-bottom: 8px;
+}
+
+/* FIELDS */
+.row { display: flex; gap: 0; margin-bottom: 4px; flex-wrap: wrap; }
+.cell { display: flex; flex-direction: column; padding: 0 4px 0 0; flex: 1; min-width: 0; }
+.cell:last-child { padding-right: 0; }
+.cell.w2 { flex: 2; } .cell.w3 { flex: 3; } .cell.w4 { flex: 4; } .cell.wfull { flex: 1 0 100%; }
+
+label { font-size: 8px; font-weight: bold; color: #000; margin-bottom: 1px; white-space: nowrap; }
+
+input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number] {
+  border: none; border-bottom: 1px solid #333;
+  width: 100%; font-size: 11px; font-family: Arial;
+  padding: 1px 2px; background: transparent; color: #000;
+}
+input:focus { outline: none; border-bottom: 1.5px solid #D4AF37; background: #fffbf0; }
+
+.tall input[type=text], .tall input[type=tel], .tall input[type=date] {
+  padding-top: 5px; padding-bottom: 5px;
+}
+
+.yn { display: flex; align-items: flex-end; gap: 6px; flex-wrap: wrap; }
+.yn label { font-weight: normal; font-size: 11px; display: flex; align-items: center; gap: 3px; }
+input[type=radio] { accent-color: #000; width: 12px; height: 12px; }
+
+.curp-box {
+  width: 16px !important; height: 18px;
+  border: 1px solid #333 !important;
+  text-align: center; font-size: 10px; font-weight: bold;
+  padding: 0 !important; text-transform: uppercase; background: transparent;
+}
+.curp-box:focus { background: #fffbf0 !important; border-color: #D4AF37 !important; outline: none; }
+
+.highlight-row {
+  background: #fff3cd; padding: 3px 4px; margin-bottom: 4px;
+  display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;
+  border: 1px solid #e0c060;
+}
+.warning {
+  background: #fff3cd; border: 1px solid #e0c060;
+  padding: 4px 6px; font-size: 8.5px; font-weight: bold; margin-bottom: 4px;
+}
+.history-line { border-bottom: 1px solid #333; height: 13px; margin-bottom: 3px; }
+hr { border: none; border-top: 1px solid #999; margin: 5px 0; }
+
+/* ── PANTALLA 3: CONFIRMACIÓN ── */
+.card-confirmacion {
+  background: #fff; max-width: 560px; width: 100%;
+  border-radius: 8px; overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0,0,0,.4);
+  text-align: center;
+}
+.check-circle {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: #000; margin: 32px auto 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+}
+.card-confirmacion h2 { font-size: 18px; color: #000; margin-bottom: 6px; }
+.card-confirmacion p { font-size: 12px; color: #555; margin-bottom: 24px; padding: 0 24px; line-height: 1.6; }
+.pasos-envio { margin: 0 24px 24px; text-align: left; }
+.paso-envio {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px; margin-bottom: 8px;
+  border-radius: 6px; border: 1px solid #eee;
+}
+.paso-envio .icono { font-size: 24px; flex-shrink: 0; }
+.paso-envio .texto h3 { font-size: 12px; font-weight: bold; margin-bottom: 3px; }
+.paso-envio .texto p { font-size: 11px; color: #555; margin: 0; }
+.btn-descarga {
+  display: block; margin: 0 24px 12px;
+  padding: 13px; background: #000; color: #D4AF37;
+  font-size: 13px; font-weight: bold; border: none;
+  border-radius: 4px; cursor: pointer; width: calc(100% - 48px);
+  letter-spacing: .5px;
+}
+.btn-descarga:hover { opacity: .85; }
+.btn-wa {
+  display: block; margin: 0 24px 12px;
+  padding: 13px; background: #25D366; color: #fff;
+  font-size: 13px; font-weight: bold; border: none;
+  border-radius: 4px; cursor: pointer; width: calc(100% - 48px);
+}
+.btn-wa:hover { opacity: .88; }
+.btn-correo {
+  display: block; margin: 0 24px 12px;
+  padding: 13px; background: #f0f0f0; color: #333;
+  font-size: 13px; font-weight: bold; border: none;
+  border-radius: 4px; cursor: pointer; width: calc(100% - 48px);
+}
+.btn-correo:hover { background: #e0e0e0; }
+.aviso-confirmar {
+  margin: 0 24px 28px; padding: 12px 14px;
+  background: #fff3cd; border: 1px solid #e0c060;
+  border-radius: 4px; font-size: 11px; color: #6b4f10; line-height: 1.5;
+}
+.btn-volver { background: none; border: none; color: #aaa; font-size: 11px; cursor: pointer; margin-bottom: 20px; }
+.btn-volver:hover { color: #555; }
+
+/* PRINT — solo imprime el formulario */
+@media print {
+  body { background: white; }
+  .pantalla { display: none !important; }
+  #pantalla-form { display: block !important; }
+  .top-bar { display: none !important; }
+  .page { box-shadow: none; padding: 7mm 8mm; width: 100%; }
+  .highlight-row, .warning { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .title-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @page { size: letter; margin: 6mm 8mm; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PANTALLA 1: INSTRUCCIONES                             -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="pantalla activa" id="pantalla-intro">
+  <div class="card-instrucciones">
+    <div class="card-header">
+      CUESTIONARIO VISA
+      <div class="sub">Trámites Migratorios · EUA</div>
+    </div>
+    <div class="card-body">
+      <h2>📋 Instrucciones — Lea antes de comenzar</h2>
+
+      <div class="instruccion">
+        <div class="num">1</div>
+        <p>Complete <b>todos los campos</b> con información verídica y exactamente como aparece en sus documentos oficiales.</p>
+      </div>
+      <div class="instruccion">
+        <div class="num">2</div>
+        <p>Tenga a la mano su <b>pasaporte, CURP, comprobante de domicilio y datos laborales</b> antes de comenzar.</p>
+      </div>
+      <div class="instruccion">
+        <div class="num">3</div>
+        <p>Si no cuenta con algún dato en el momento, puede <b>cerrar y regresar después</b> — su progreso se guarda automáticamente en este dispositivo.</p>
+      </div>
+      <div class="instruccion">
+        <div class="num">4</div>
+        <p>Al terminar, descargue el PDF y envíelo a su asesor por <b>WhatsApp o correo electrónico</b>. Su asesor le confirmará la recepción.</p>
+      </div>
+      <div class="instruccion">
+        <div class="num">5</div>
+        <p><b>No envíe el cuestionario incompleto.</b> Verifique que toda la información esté correcta antes de enviarlo.</p>
+      </div>
+
+      <div class="aviso-guardar">
+        💾 <b>Su progreso se guarda automáticamente.</b> Si cierra esta página accidentalmente, al volver a abrirla en el mismo dispositivo y navegador encontrará sus datos intactos.
+      </div>
+    </div>
+    <div class="card-footer">
+      <button class="btn-iniciar" onclick="irA('pantalla-form')">Llenar Cuestionario →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PANTALLA 2: FORMULARIO                                -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="pantalla" id="pantalla-form">
+<div class="page">
+
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <button class="btn btn-reset" onclick="irA('pantalla-intro')" style="font-size:10px;">← Instrucciones</button>
+      <button class="btn btn-reset" onclick="limpiarTodo()" style="font-size:10px;">🗑 Limpiar</button>
+      <div id="aviso-guardado">✅ Datos guardados — puedes cerrar y regresar</div>
+    </div>
+    <button class="btn btn-finalizar" onclick="irA('pantalla-confirmacion')">Finalizar y Guardar ✓</button>
+  </div>
+
+  <div class="title-box">CUESTIONARIO VISA</div>
+
+  <form id="el-form" autocomplete="off" onsubmit="return false">
+
+  <!-- NOMBRES -->
+  <div class="row">
+    <div class="cell w2"><input type="text"><label>(APELLIDO PATERNO)</label></div>
+    <div class="cell w2"><input type="text"><label>(APELLIDO MATERNO)</label></div>
+    <div class="cell w3"><input type="text"><label>(NOMBRES)</label></div>
+  </div>
+
+  <!-- CURP + ESTADO CIVIL -->
+  <div class="row" style="align-items:center; margin-bottom:5px; flex-wrap:nowrap; margin-top:2px;">
+    <div class="cell" style="flex:0 0 auto; padding-right:6px;"><b>CURP:</b></div>
+    <div class="cell" style="flex:0 0 auto; padding-right:10px;">
+      <div style="display:flex; gap:2px;">
+        <input type="text" maxlength="1" class="curp-box"><input type="text" maxlength="1" class="curp-box">
+        <input type="text" maxlength="1" class="curp-box"><input type="text" maxlength="1" class="curp-box">
+        <input type="text" maxlength="1" class="curp-box"><input type="text" maxlength="1" class="curp-box">
+        <input type="text" maxlength="1" class="curp-box"><input type="text" maxlength="1" class="curp-box">
+        <input type="text" maxlength="1" class="curp-box"><input type="text" maxlength="1" class="curp-box">
+        <input type="text" maxlength="1" class="curp-box"><input type="text" maxlength="1" class="curp-box">
+        <input type="text" maxlength="1" class="curp-box"><input type="text" maxlength="1" class="curp-box">
+        <input type="text" maxlength="1" class="curp-box"><input type="text" maxlength="1" class="curp-box">
+        <input type="text" maxlength="1" class="curp-box"><input type="text" maxlength="1" class="curp-box">
+      </div>
+    </div>
+    <div style="font-size:10px; font-weight:bold; line-height:1.8;">
+      <label style="font-weight:bold;font-size:10px;"><input type="radio" name="ecivil" value="soltero"> SOLTERO</label> &nbsp;
+      <label style="font-weight:bold;font-size:10px;"><input type="radio" name="ecivil" value="casado"> CASADO</label> &nbsp;
+      <label style="font-weight:bold;font-size:10px;"><input type="radio" name="ecivil" value="divorciado"> DIVORCIADO</label><br>
+      <label style="font-weight:bold;font-size:10px;"><input type="radio" name="ecivil" value="union"> UNIÓN LIBRE</label> &nbsp;
+      <label style="font-weight:bold;font-size:10px;"><input type="radio" name="ecivil" value="viudo"> VIUDO</label>
+    </div>
+  </div>
+
+  <!-- FECHA NAC -->
+  <div class="row" style="align-items:flex-end; margin-bottom:3px;">
+    <span style="white-space:nowrap;padding-right:3px;font-weight:bold;">FECHA DE NACIMIENTO: DÍA</span>
+    <div class="cell" style="flex:0 0 22px;"><input type="text" maxlength="2"></div>
+    <span style="padding:0 3px;font-weight:bold;">MES</span>
+    <div class="cell" style="flex:0 0 22px;"><input type="text" maxlength="2"></div>
+    <span style="padding:0 3px;font-weight:bold;">AÑO</span>
+    <div class="cell" style="flex:0 0 36px;"><input type="text" maxlength="4"></div>
+    <span style="padding:0 6px;font-weight:bold;">CIUDAD DE NACIMIENTO:</span>
+    <div class="cell w2"><input type="text"></div>
+    <span style="padding:0 4px;font-weight:bold;">ESTADO:</span>
+    <div class="cell"><input type="text"></div>
+  </div>
+  <div class="row" style="align-items:flex-end; margin-bottom:10px;">
+    <span style="white-space:nowrap;padding-right:4px;font-weight:bold;">TIENE OTRA NACIONALIDAD:</span>
+    <div class="yn"><label><input type="radio" name="otnac" value="si"> SI</label><label><input type="radio" name="otnac" value="no" checked> NO</label></div>
+    <span style="padding:0 6px;font-weight:bold;">ESPECIFIQUE CUÁL:</span>
+    <div class="cell w2"><input type="text"></div>
+  </div>
+
+  <div class="row tall">
+    <div class="cell w4"><label>DIRECCIÓN:</label><input type="text"></div>
+    <div class="cell w2"><label>CIUDAD:</label><input type="text"></div>
+    <div class="cell" style="flex:0 0 55px;"><label>CP:</label><input type="text" maxlength="5"></div>
+  </div>
+  <div class="row">
+    <div class="cell w2"><label>E-MAIL:</label><input type="email"></div>
+    <div class="cell"><label>TEL. CASA:</label><input type="tel"></div>
+    <div class="cell"><label>CEL:</label><input type="tel"></div>
+    <div class="cell w2"><label>REDES SOCIALES (usuario):</label><input type="text"></div>
+  </div>
+
+  <hr>
+
+  <div class="row">
+    <div class="cell w2"><label>NO. PASAPORTE MEXICANO:</label><input type="text" style="text-transform:uppercase"></div>
+    <div class="cell w2"><label>LUGAR DONDE SE OTORGÓ:</label><input type="text"></div>
+  </div>
+  <div class="row">
+    <div class="cell"><label>FECHA DE EMISIÓN:</label><input type="date"></div>
+    <div class="cell w2"><label>FECHA DE EXPIRACIÓN:</label><input type="date"></div>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;">
+    <span style="white-space:nowrap;padding-right:4px;font-weight:bold;">ALGUNA VEZ LE HAN ROBADO O EXTRAVIADO SU PASAPORTE MEXICANO:</span>
+    <div class="yn"><label><input type="radio" name="pasrob" value="si"> SI</label><label><input type="radio" name="pasrob" value="no" checked> NO</label></div>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;">
+    <span style="white-space:nowrap;padding-right:4px;font-weight:bold;">PERSONA QUE PAGA SU TRÁMITE:</span>
+    <div class="yn"><label><input type="radio" name="paga" value="yo"> YO MISMO</label><label><input type="radio" name="paga" value="otro"> OTRA PERSONA, NOMBRE:</label></div>
+    <div class="cell w2"><input type="text"></div>
+  </div>
+  <div class="row tall">
+    <div class="cell" style="flex:0 0 auto;padding-right:4px;align-self:flex-end;font-weight:bold;">TEL.:</div>
+    <div class="cell"><input type="tel"></div>
+    <div class="cell" style="flex:0 0 auto;padding:0 4px;align-self:flex-end;font-weight:bold;">PARENTESCO:</div>
+    <div class="cell"><input type="text"></div>
+    <div class="cell" style="flex:0 0 auto;padding:0 4px;align-self:flex-end;font-weight:bold;">DIRECCIÓN:</div>
+    <div class="cell w3"><input type="text"></div>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;">
+    <span style="white-space:nowrap;padding-right:4px;font-weight:bold;">PERSONAS QUE VIVEN EN SU CASA QUE CUENTEN CON VISA LASER:</span>
+    <div class="cell" style="flex:0 0 40px;"><input type="number" min="0"></div>
+    <span style="padding-left:4px;font-weight:bold;">PERSONAS.</span>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;">
+    <span style="white-space:nowrap;padding-right:4px;font-weight:bold;">HA ESTADO ALGUNA VEZ EN LOS ESTADOS UNIDOS:</span>
+    <div class="yn"><label><input type="radio" name="eeuu" value="si"> SI</label><label><input type="radio" name="eeuu" value="no" checked> NO</label></div>
+  </div>
+  <div class="row">
+    <div class="cell"><label>FECHA DE LA ÚLTIMA VEZ QUE CRUZÓ:</label><input type="date"></div>
+    <div class="cell w2"><label>TIEMPO QUE DURÓ EN EL PAÍS:</label><input type="text"></div>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;">
+    <span style="white-space:nowrap;padding-right:4px;font-weight:bold;">HA VIAJADO A ALGÚN OTRO PAÍS:</span>
+    <div class="yn"><label><input type="radio" name="otrospaises" value="si"> SI</label><label><input type="radio" name="otrospaises" value="no" checked> NO</label></div>
+    <span style="padding:0 4px;font-weight:bold;">¿A CUÁL(ES)?</span>
+    <div class="cell w3"><input type="text"></div>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;">
+    <span style="white-space:nowrap;padding-right:4px;font-weight:bold;">HA TENIDO LICENCIA AMERICANA:</span>
+    <div class="yn"><label><input type="radio" name="lic" value="si"> SI</label><label><input type="radio" name="lic" value="no" checked> NO</label></div>
+    <span style="padding:0 4px;font-weight:bold;">¿DE QUÉ ESTADO?</span>
+    <div class="cell"><input type="text"></div>
+    <span style="padding:0 4px;font-weight:bold;">NO. LICENCIA:</span>
+    <div class="cell"><input type="text"></div>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;flex-wrap:wrap;gap:4px;">
+    <span style="white-space:nowrap;font-weight:bold;">FECHA QUE LE OTORGARON LA VISA: DÍA</span>
+    <div class="cell" style="flex:0 0 28px;"><input type="text" maxlength="2"></div>
+    <span style="font-weight:bold;">MES</span>
+    <div class="cell" style="flex:0 0 28px;"><input type="text" maxlength="2"></div>
+    <span style="font-weight:bold;">AÑO</span>
+    <div class="cell" style="flex:0 0 42px;"><input type="text" maxlength="4"></div>
+    <span style="padding:0 4px;font-weight:bold;">ESTA SOLICITANDO LA MISMA VISA:</span>
+    <div class="yn"><label><input type="radio" name="mismavisa" value="si"> SI</label><label><input type="radio" name="mismavisa" value="no"> NO</label></div>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;">
+    <span style="white-space:nowrap;padding-right:4px;font-weight:bold;">LE HAN TOMADO HUELLAS</span>
+    <div class="yn"><label><input type="radio" name="huellas" value="si"> SI</label><label><input type="radio" name="huellas" value="no"> NO</label></div>
+    <span style="padding:0 8px;font-weight:bold;">LE HAN ROBADO O EXTRAVIADO SU VISA:</span>
+    <div class="yn"><label><input type="radio" name="visarob" value="si"> SI</label><label><input type="radio" name="visarob" value="no"> NO</label></div>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;">
+    <span style="white-space:nowrap;padding-right:4px;font-weight:bold;">LE HAN CANCELADO O REBOCADO SU VISA:</span>
+    <div class="yn"><label><input type="radio" name="visacan" value="si"> SI</label><label><input type="radio" name="visacan" value="no"> NO</label></div>
+    <span style="padding:0 6px;font-weight:bold;">¿POR QUÉ?</span><div class="cell w3"><input type="text"></div>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;">
+    <span style="white-space:nowrap;padding-right:4px;font-weight:bold;">LE HAN RECHAZADO UNA VISA:</span>
+    <div class="yn"><label><input type="radio" name="visarech" value="si"> SI</label><label><input type="radio" name="visarech" value="no"> NO</label></div>
+    <span style="padding:0 6px;font-weight:bold;">¿POR QUÉ?</span><div class="cell w3"><input type="text"></div>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;">
+    <span style="white-space:nowrap;padding-right:4px;font-weight:bold;">LE HAN NEGADO LA ENTRADA O NEGADO SU SOLICITUD</span>
+    <div class="yn"><label><input type="radio" name="negado" value="si"> SI</label><label><input type="radio" name="negado" value="no"> NO</label></div>
+    <span style="padding:0 6px;font-weight:bold;">¿POR QUÉ?</span><div class="cell w3"><input type="text"></div>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;">
+    <span style="white-space:nowrap;padding-right:4px;font-weight:bold;">ALGUNA VEZ LO HAN PEDIDO PARA EMIGRARLO</span>
+    <div class="yn"><label><input type="radio" name="emigrar" value="si"> SI</label><label><input type="radio" name="emigrar" value="no"> NO</label></div>
+    <span style="padding:0 6px;font-weight:bold;">¿QUIÉN?</span><div class="cell w2"><input type="text"></div>
+  </div>
+  <div class="row">
+    <div class="cell"><label>FECHA EN QUE LO PIDIERON:</label><input type="date"></div>
+    <div class="cell w2"><label>IDIOMAS QUE HABLA:</label><input type="text"></div>
+  </div>
+
+  <hr>
+
+  <div class="row"><div class="cell wfull"><label>NOMBRE COMPLETO DE SU PADRE:</label><input type="text"></div></div>
+  <div class="row tall">
+    <div class="cell w2"><label>LUGAR DE NACIMIENTO:</label><input type="text"></div>
+    <div class="cell w2"><label>FECHA DE NACIMIENTO:</label><input type="date"></div>
+    <div class="cell" style="flex:0 0 auto;align-self:flex-end;padding:0 6px;font-weight:bold;white-space:nowrap;">VIVE EN EE.UU.:</div>
+    <div class="yn" style="align-self:flex-end;"><label><input type="radio" name="padreus" value="si"> SI</label><label><input type="radio" name="padreus" value="no"> NO</label></div>
+  </div>
+  <div class="row"><div class="cell wfull"><label>NOMBRE COMPLETO DE SU MADRE:</label><input type="text"></div></div>
+  <div class="row tall">
+    <div class="cell w2"><label>LUGAR DE NACIMIENTO:</label><input type="text"></div>
+    <div class="cell w2"><label>FECHA DE NACIMIENTO:</label><input type="date"></div>
+    <div class="cell" style="flex:0 0 auto;align-self:flex-end;padding:0 6px;font-weight:bold;white-space:nowrap;">VIVE EN EE.UU.:</div>
+    <div class="yn" style="align-self:flex-end;"><label><input type="radio" name="madreus" value="si"> SI</label><label><input type="radio" name="madreus" value="no"> NO</label></div>
+  </div>
+  <div class="row"><div class="cell wfull"><label>NOMBRE DEL CONYUGE:</label><input type="text"></div></div>
+  <div class="row tall">
+    <div class="cell"><label>FECHA DE NACIMIENTO:</label><input type="date"></div>
+    <div class="cell w2"><label>LUGAR DE NACIMIENTO:</label><input type="text"></div>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:3px;">
+    <span style="font-weight:bold;">TIENE PARIENTES VIVIENDO EN ESTADOS UNIDOS: (MAMÁ, PAPÁ, HERMANOS, HIJOS O PROMETIDO/A.)</span>
+  </div>
+  <div class="row" style="align-items:flex-end;margin-bottom:4px;">
+    <div class="cell w3"><label>NOMBRE:</label><input type="text"></div>
+    <div class="yn" style="padding-left:8px;">
+      <label><input type="radio" name="pariente" value="ciudadano"> CIUDADANO AMERICANO</label>
+      <label><input type="radio" name="pariente" value="residente"> RESIDENTE</label>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="highlight-row">
+    <span style="font-weight:bold;">ESTUDIANTE</span>
+    <div class="yn"><label><input type="radio" name="estud" value="si"> SI</label><label><input type="radio" name="estud" value="no"> NO</label></div>
+    <span style="margin-left:10px;font-weight:bold;">JUBILADO</span>
+    <div class="yn"><label><input type="radio" name="jub" value="si"> SI</label><label><input type="radio" name="jub" value="no"> NO</label></div>
+    <span style="margin-left:10px;font-weight:bold;">OCUPACIÓN:</span>
+    <div class="cell w3"><input type="text"></div>
+  </div>
+  <div class="row"><div class="cell wfull"><label>NOMBRE DE LA EMPRESA O ESCUELA:</label><input type="text"></div></div>
+  <div class="row tall">
+    <div class="cell w3"><label>DIRECCIÓN:</label><input type="text"></div>
+    <div class="cell" style="flex:0 0 55px;"><label>CP.</label><input type="text" maxlength="5"></div>
+    <div class="cell"><label>TEL:</label><input type="tel"></div>
+  </div>
+  <div class="row">
+    <div class="cell"><label>CIUDAD:</label><input type="text"></div>
+    <div class="cell w2"><label>SUELDO MENSUAL:</label><input type="text"></div>
+    <div class="cell w2"><label>FECHA DE INGRESO AL TRABAJO:</label><input type="date"></div>
+  </div>
+  <div class="row"><div class="cell wfull"><label>DESCRIBA SUS FUNCIONES DE MANERA BREVE: (5-10 PALABRAS)</label><input type="text"></div></div>
+  <div class="warning">SE REQUIERE SU HISTORIAL LABORAL DE LOS ÚLTIMOS 5 AÑOS. SI LA DURACIÓN EN SU TRABAJO ACTUAL ES MENOR, FAVOR DE ENLISTAR LOS TRABAJOS DE ESTE PERIODO (DIRECCIÓN, CP., TEL., CIUDAD, SUELDO MENSUAL, FUNCIONES, NOMBRE Y APELLIDO DE SU JEFE, FECHA DE INICIO Y FIN DE LA RELACIÓN LABORAL).</div>
+  <div class="history-line"></div>
+  <div class="history-line"></div>
+  <div class="history-line"></div>
+
+  <hr>
+
+  <div class="row">
+    <div class="cell w2"><label>ÚLTIMO GRADO DE ESTUDIOS:</label><input type="text"></div>
+    <div class="cell w3"><label>NOMBRE DE LA LICENCIATURA/POSGRADO:</label><input type="text"></div>
+  </div>
+  <div class="row">
+    <div class="cell w2"><label>NOMBRE DE ESCUELA:</label><input type="text"></div>
+    <div class="cell"><label>FECHA DE INGRESO:</label><input type="date"></div>
+    <div class="cell"><label>FECHA DE EGRESO:</label><input type="date"></div>
+  </div>
+  <div class="row tall">
+    <div class="cell w3"><label>DIRECCIÓN:</label><input type="text"></div>
+    <div class="cell w2"><label>CIUDAD:</label><input type="text"></div>
+    <div class="cell" style="flex:0 0 55px;"><label>CP:</label><input type="text" maxlength="5"></div>
+  </div>
+
+  </form>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PANTALLA 3: CONFIRMACIÓN                              -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="pantalla" id="pantalla-confirmacion">
+  <div class="card-confirmacion">
+    <div class="card-header" style="background:#000; color:#D4AF37; padding:16px; font-size:16px; font-weight:bold; letter-spacing:2px;">
+      CUESTIONARIO VISA
+    </div>
+    <div class="check-circle">✅</div>
+    <h2>¡Cuestionario completado!</h2>
+    <p>Su información ha sido guardada. Ahora descargue el PDF y envíelo a su asesor por WhatsApp o correo electrónico.</p>
+
+    <div class="pasos-envio">
+      <div class="paso-envio">
+        <div class="icono">1️⃣</div>
+        <div class="texto">
+          <h3>Descargue su cuestionario en PDF</h3>
+          <p>Se abrirá el diálogo de impresión. Seleccione <b>"Guardar como PDF"</b> y guárdelo en su dispositivo.</p>
+        </div>
+      </div>
+      <div class="paso-envio">
+        <div class="icono">2️⃣</div>
+        <div class="texto">
+          <h3>Envíe el PDF a su asesor</h3>
+          <p>Mande el archivo descargado por <b>WhatsApp o correo</b> usando los botones de abajo.</p>
+        </div>
+      </div>
+      <div class="paso-envio" style="background:#fff3cd; border-color:#e0c060;">
+        <div class="icono">3️⃣</div>
+        <div class="texto">
+          <h3>Espere confirmación</h3>
+          <p>Su asesor le confirmará la recepción del cuestionario y le indicará los siguientes pasos para su trámite.</p>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-descarga" onclick="descargarPDF()">⬇️ Descargar PDF</button>
+    <button class="btn-wa" onclick="abrirWA()">📲 Abrir WhatsApp del asesor</button>
+    <button class="btn-correo" onclick="abrirCorreo()">✉️ Enviar por correo</button>
+
+    <div class="aviso-confirmar">
+      ⚠️ <b>Importante:</b> Una vez enviado el PDF, comuníquese con su asesor para confirmar la recepción y agendar su cita. No olvide tener listos sus documentos originales.
+    </div>
+
+    <button class="btn-volver" onclick="irA('pantalla-form')">← Regresar al formulario para editar</button>
+  </div>
+</div>
+
+<script>
+// ── NAVEGACIÓN ENTRE PANTALLAS ────────────────────────────────────────────
+function irA(id) {
+  document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+  document.getElementById(id).classList.add('activa');
+  window.scrollTo(0, 0);
+}
+
+// ── CONTACTO DEL ASESOR — cambia estos datos ─────────────────────────────
+const WA_NUMERO  = '526862564303';   // Número WhatsApp con código de país
+const CORREO     = 'eypg23@gmail.com';  // Correo de tu esposa
+
+function abrirWA() {
+  const msg = '¡Hola! Le adjunto mi Cuestionario de Visa completado. Quedo en espera de sus indicaciones.';
+  window.open(`https://wa.me/${WA_NUMERO}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function abrirCorreo() {
+  const inputs = document.querySelectorAll('input[type=text]');
+  const paterno = inputs[0]?.value.trim() || '';
+  const materno = inputs[1]?.value.trim() || '';
+  const nombres = inputs[2]?.value.trim() || '';
+  const nombreCompleto = [paterno, materno, nombres].filter(Boolean).join(' ') || 'Cliente';
+  const asunto = `Cuestionario de Visa — ${nombreCompleto}`;
+  const cuerpo = 'Estimada asesora,\n\nAdjunto mi cuestionario de visa debidamente completado.\n\nQuedo en espera de sus indicaciones.\n\nSaludos.';
+  window.location.href = `mailto:${CORREO}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+}
+
+function descargarPDF() {
+  const inputs = document.querySelectorAll('input[type=text]');
+  const paterno = inputs[0]?.value.trim() || '';
+  const materno = inputs[1]?.value.trim() || '';
+  const nombres = inputs[2]?.value.trim() || '';
+
+  function formatear(str) {
+    return str
+      .split(' ')
+      .map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())
+      .join('_');
+  }
+
+  const partes = [paterno, materno, nombres].filter(Boolean).map(formatear);
+  const titulo = partes.length
+    ? `CV_${partes.join('_')}`
+    : 'CV_Cuestionario_Visa';
+
+  const tituloOriginal = document.title;
+  document.title = titulo;
+  window.print();
+  setTimeout(() => { document.title = tituloOriginal; }, 2000);
+}
+
+// ── CURP: avanza automáticamente ─────────────────────────────────────────
+document.querySelectorAll('.curp-box').forEach((box, i, boxes) => {
+  box.addEventListener('input', () => {
+    box.value = box.value.toUpperCase();
+    if (box.value.length === 1 && i < boxes.length - 1) boxes[i + 1].focus();
+  });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && box.value === '' && i > 0) boxes[i - 1].focus();
+  });
+});
+
+// ── GUARDADO AUTOMÁTICO ───────────────────────────────────────────────────
+const SAVE_KEY = 'cuestionario_visa_datos';
+
+function guardarDatos() {
+  const datos = {};
+  document.querySelectorAll('input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number]')
+    .forEach((el, i) => { datos['input_' + i] = el.value; });
+  document.querySelectorAll('input[type=radio]:checked')
+    .forEach(el => { datos['radio_' + el.name] = el.value; });
+  localStorage.setItem(SAVE_KEY, JSON.stringify(datos));
+  document.getElementById('aviso-guardado').style.display = 'flex';
+}
+
+function cargarDatos() {
+  const guardado = localStorage.getItem(SAVE_KEY);
+  if (!guardado) return;
+  const datos = JSON.parse(guardado);
+  document.querySelectorAll('input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number]')
+    .forEach((el, i) => { if (datos['input_' + i] !== undefined) el.value = datos['input_' + i]; });
+  document.querySelectorAll('input[type=radio]')
+    .forEach(el => { if (datos['radio_' + el.name] === el.value) el.checked = true; });
+  if (Object.keys(datos).length > 0)
+    document.getElementById('aviso-guardado').style.display = 'flex';
+}
+
+function limpiarTodo() {
+  if (confirm('¿Limpiar todo el formulario? Se borrarán los datos guardados.')) {
+    localStorage.removeItem(SAVE_KEY);
+    document.getElementById('el-form').reset();
+    document.getElementById('aviso-guardado').style.display = 'none';
+  }
+}
+
+document.getElementById('el-form').addEventListener('input', guardarDatos);
+document.getElementById('el-form').addEventListener('change', guardarDatos);
+window.addEventListener('load', cargarDatos);
+</script>
+</body>
+</html>
