@@ -111,6 +111,7 @@ input[type=text], input[type=email], input[type=tel], input[type=date], input[ty
   border: none; border-bottom: 1px solid #333;
   width: 100%; font-size: 11px; font-family: Arial;
   padding: 1px 2px; background: transparent; color: #000;
+  text-transform: uppercase;
 }
 input:focus { outline: none; border-bottom: 1.5px solid #D4AF37; background: #fffbf0; }
 
@@ -529,7 +530,12 @@ hr { border: none; border-top: 1px solid #999; margin: 5px 0; }
         <div class="icono">1️⃣</div>
         <div class="texto">
           <h3>Descargue su cuestionario en PDF</h3>
-          <p>Se abrirá el diálogo de impresión. Seleccione <b>"Guardar como PDF"</b> y guárdelo en su dispositivo.</p>
+          <p>Al dar clic en el botón se abrirá la ventana de impresión. Siga estos pasos:</p>
+          <p style="margin-top:6px; background:#f0f0f0; padding:6px 8px; border-radius:4px; line-height:1.7;">
+            <b>En computadora:</b> En "Destino" seleccione <b>"Guardar como PDF"</b> → clic en <b>"Guardar"</b><br>
+            <b>En iPhone:</b> Toque el ícono de compartir 〔↑〕→ <b>"Guardar en Archivos"</b> → <b>"Guardar"</b><br>
+            <b>En Android:</b> Toque <b>"Guardar como PDF"</b> → <b>"Descargar"</b>
+          </p>
         </div>
       </div>
       <div class="paso-envio">
@@ -611,6 +617,14 @@ function descargarPDF() {
   window.print();
   setTimeout(() => { document.title = tituloOriginal; }, 2000);
 }
+// ── MAYÚSCULAS AUTOMÁTICAS ────────────────────────────────────────────────
+document.querySelectorAll('input[type=text], input[type=tel]').forEach(el => {
+  el.addEventListener('input', () => {
+    const pos = el.selectionStart;
+    el.value = el.value.toUpperCase();
+    el.setSelectionRange(pos, pos);
+  });
+});
 
 // ── CURP: avanza automáticamente ─────────────────────────────────────────
 document.querySelectorAll('.curp-box').forEach((box, i, boxes) => {
